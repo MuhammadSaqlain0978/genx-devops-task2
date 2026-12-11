@@ -1,0 +1,49 @@
+=== SETUP: start a fresh Vault dev server ===
+Run at 2026-12-11 11:10:35 UTC
+
+=== SETUP (root token) ===
+Vault v2.2.2 (c56e7e670bd8c79104c27b6c10138226538a6db2), built 2026-11-11T13:53:02Z
+secret/ mount: kv map[version:2]
+Success! Uploaded policy: demo-a-reader
+Success! Uploaded policy: assessment-existing
+Running: vault token create -policy=demo-a-reader -no-default-policy
+Token policies (token not shown): {"policies":["demo-a-reader"],"token_policies":["demo-a-reader"],"identity_policies":[]}
+  -> PASS (only demo-a-reader)
+Self-lookup: denied (expected, policy not widened)
+
+=== PHASE 1: secrets absent (restricted token) ===
+TEST (expect DENY): Create secret/demo-a
+  -> PASS (403 permission denied)
+TEST (expect DENY): Create secret/demo-b
+  -> PASS (403 permission denied)
+
+=== PHASE 2: root creates the secrets ===
+Created secret/demo-a and secret/demo-b with value=dummy
+
+=== PHASE 3: secrets exist (restricted token) ===
+TEST (expect ALLOW): Read secret/demo-a
+value    dummy
+  -> PASS (allowed)
+TEST (expect DENY): Read secret/demo-b
+  -> PASS (403 permission denied)
+TEST (expect DENY): Update secret/demo-a
+  -> PASS (403 permission denied)
+TEST (expect DENY): Update secret/demo-b
+  -> PASS (403 permission denied)
+
+=== PHASE 4: ACL policy administration (restricted token) ===
+TEST (expect DENY): List ACL policies
+  -> PASS (403 permission denied)
+TEST (expect DENY): Read assessment-existing
+  -> PASS (403 permission denied)
+TEST (expect DENY): Create assessment-new
+  -> PASS (403 permission denied)
+TEST (expect DENY): Update assessment-existing
+  -> PASS (403 permission denied)
+TEST (expect DENY): Delete assessment-existing
+  -> PASS (403 permission denied)
+
+=== CLEANUP ===
+Tokens revoked; dev server stops now (all data was in memory).
+
+ALL CHECKS PASSED
